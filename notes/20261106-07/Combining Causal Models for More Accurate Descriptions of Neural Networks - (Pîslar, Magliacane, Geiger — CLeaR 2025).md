@@ -268,12 +268,12 @@ Why every line goes down
 
 Main pattern — combined lines sit on top (Panel a, approx.)
 
-|Model|λ = 0.8|λ = 0.9|λ = 0.95|λ = 1.0|
-|:--|:--|:--|:--|:--|
-|X alone|~60%|~20%|~8%|~5%|
-|Y alone|~72%|~20%|~8%|~6%|
-|XY alone|~100%|~81%|~50%|~12%|
-|**X+XY / Y+XY**|**~100%**|**~84%**|**~55%**|**~18%**|
+| Model           | λ = 0.8   | λ = 0.9  | λ = 0.95 | λ = 1.0  |
+| :-------------- | :-------- | :------- | :------- | :------- |
+| X alone         | ~60%      | ~20%     | ~8%      | ~5%      |
+| Y alone         | ~72%      | ~20%     | ~8%      | ~6%      |
+| XY alone        | ~100%     | ~81%     | ~50%     | ~12%     |
+| **X+XY / Y+XY** | **~100%** | **~84%** | **~55%** | **~18%** |
 
 - Panels **(b)** and **(c)** → same story for Y/Z and X/Z.
 - **Panel (d)** — cyan line = all six combined (X+Y+Z+XY+XZ+YZ):
