@@ -13,12 +13,15 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "20261215/Master's Thesis Plan.md",
+                "file": "20261226/20261226.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Master's Thesis Plan"
+              "title": "20261226"
             }
           }
         ]
@@ -187,8 +190,8 @@
   },
   "active": "cbf44adf00ab7379",
   "lastOpenFiles": [
-    "20261215/Notebook 2 - HyperDAS on TinyGPT-2.md",
     "20261215/Master's Thesis Plan.md",
+    "20261215/Notebook 2 - HyperDAS on TinyGPT-2.md",
     "THESIS_PLAN.md",
     "20261215",
     "20261106-07/Combining Causal Models for More Accurate Descriptions of Neural Networks - (Pîslar, Magliacane, Geiger — CLeaR 2025).md",
