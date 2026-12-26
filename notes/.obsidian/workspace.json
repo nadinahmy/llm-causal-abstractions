@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "20261226/20261226.md",
+                "file": "Thesis_Notes.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "20261226"
+              "title": "Thesis_Notes"
             }
           }
         ]
@@ -190,7 +190,10 @@
   },
   "active": "cbf44adf00ab7379",
   "lastOpenFiles": [
+    "20261213/Code Progress.md",
+    "Thesis_Notes.md",
     "20261215/Master's Thesis Plan.md",
+    "20261226/20261226.md",
     "20261215/Notebook 2 - HyperDAS on TinyGPT-2.md",
     "THESIS_PLAN.md",
     "20261215",
@@ -221,11 +224,8 @@
     "20260819-20/DAS introduction tutorial.md",
     "20260813/Continuing DAS Paper.md",
     "20260810-11/Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations - Part 2.md",
-    "20260729/Finding Alignments between Interpretable Causal Models and Distributed Neural Representations - Part 1.md",
     "archive.zip",
     "20260818.zip",
-    "20260817/Distributions.md",
-    "20260819-20/DAS Tutorial Changes for Mac - Reproducible Environment Compatibility.md",
     "20260816/Neural Causal Models for Counterfactual Identification and Estimation/IMG-20260816175341649.png",
     "20260813/Continuing DAS Paper/IMG-20260813222819990.png",
     "20260725/A refresher on LLMs and Mechanistic Interpretability/IMG-20260725215347243.png",
