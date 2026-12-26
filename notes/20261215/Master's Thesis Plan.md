@@ -13,7 +13,8 @@
 
 **Research question:** HyperDAS (Sun et al., 2025) finds *where* a concept lives in a model (which tokens) and *which directions* carry it, but the **size of the subspace (k) is fixed by hand**. Can HyperDAS **learn k by itself**, using the boundary mask from Boundless DAS (Wu et al., 2023)?
 
-**My extension:** `BoundaryReflectiveIntervention` = official HyperDAS subspace module (ReflectSelect) + a **learned boundary b**, so k = b × hidden size is learned per run.
+- ==🔴**Main contribution:**== go beyond HyperDAS's **linear** features (rotation R) with a ==🟢**bounded, invertible non-linear map** $f_\theta$ after R==. With no bend ($c = 0$) it is exactly the learned-k module from step 1.
+- **My extension:** `BoundaryReflectiveIntervention` = official HyperDAS subspace module (ReflectSelect) + a **learned boundary b**, so k = b × hidden size is learned per run.
 
 **Setup:** start with a **small, controlled setup** on my laptop; **scale to an LLM** if there's time and GPU access.
 
@@ -109,10 +110,13 @@
 
 **HyperDAS, k = 32 (notebook 2)**
 
-| Run        | WX   | YZ   | both | Notes                                                                       |
-| ---------- | ---- | ---- | ---- | --------------------------------------------------------------------------- |
-| Seed 0     | 0.97 | 0.99 | 0.99 | WX picks: base W ← src X + base X ← src W (needs both); YZ: token Z (= DAS) |
-| Seeds 1, 2 | TBD  | TBD  | TBD  | needed for the fair comparison                                              |
+| Run    | WX         | YZ   | both | Notes                                                                                                        |
+| ------ | ---------- | ---- | ---- | ------------------------------------------------------------------------------------------------------------ |
+| Seed 0 | 0.97       | 0.99 | 0.99 | WX picks: base W ← src X + base X ← src W (needs both); YZ: token Z (= DAS)                                  |
+| Seed 1 | 0.99       | 0.88 | 0.93 | WX spread over base W + base X (DAS edit alone: 1.00); YZ only works as a blend (base Z ← src Z alone: 0.90) |
+| Seed 2 | 🟡 running |      |      |                                                                                                              |
+
+→ ==🟡Seed 1: hard ≪ soft for YZ = the blend problem. Official HyperDAS is seed-sensitive in hard IIA.==
 
 **Boundless DAS (notebook 3)**
 
@@ -125,12 +129,12 @@
 
 **HyperDAS + boundary (notebook 4)** ⭐
 
-| Kind | HyperDAS (old nb 2 run) | Seed 0 | Seed 1 | Seed 2 | Mean |
-|---|---|---|---|---|---|
-| WX | 0.97 | 0.96 | 0.98 | 0.99 | **0.98** |
-| YZ | 0.99 | 0.95 | 0.99 | 0.98 | **0.97** |
-| both | 0.99 | 0.86 | 0.94 | 0.95 | **0.92** |
-| k | 32 (fixed) | 2.1 | 1.1 | 1.1 | **1.4** |
+| Kind | HyperDAS (notebook 2, k = 32, seed 0) | Seed 0 | Seed 1 | Seed 2 | Mean     |
+| ---- | ------------------------------------- | ------ | ------ | ------ | -------- |
+| WX   | 0.97                                  | 0.96   | 0.98   | 0.99   | **0.98** |
+| YZ   | 0.99                                  | 0.95   | 0.99   | 0.98   | **0.97** |
+| both | 0.99                                  | 0.86   | 0.94   | 0.95   | **0.92** |
+| k    | 32 (fixed)                            | 2.1    | 1.1    | 1.1    | **1.4**  |
 
 | Control (seed 0) | WX | YZ | both | k |
 |---|---|---|---|---|
@@ -180,9 +184,33 @@
 - float32 instead of bfloat16.
 - Training blocks contain one kind of swap (pyvene style); official mixes kinds in a batch.
 ---
-#### Part B: LLM phase (GPU access will be required here)
+#### ==🔴Part B: the non-linear featurizer (main contribution)==
 
-**Goal:** does the extension still help **at scale**, on the **paper's benchmark**?
+**The swap from my proposal:**
+
+| Method | Swap |
+|---|---|
+| HyperDAS | $h' = h_b + R^\top[\mathbb{1}_k \odot (Rh_s - Rh_b)]$ |
+| Proposed | $h' = R^\top f_\theta^{-1}\big(f_\theta(Rh_b) + m \odot (f_\theta(Rh_s) - f_\theta(Rh_b))\big)$ |
+
+**Decided:**
+- [x] Non-linear map: an **invertible** $f_\theta$ **after** the rotation R
+- [x] The mask m acts **after** $f_\theta$ (in feature space)
+- [x] Checks: $m = 0$ gives $h' = h_b$; $c = 0$ (f = identity) gives exactly Part A
+
+**Notes:**
+- Needs a **full** R (64 × 64, as in Part A); with a 64 × 32 R, everything outside R's span would be lost.
+
+**Open:**
+- [ ] How is $f_\theta$ built and bounded by c? Coupling layers (exact inverse, any c ≥ 0) vs residual map (approximate inverse, c has a ceiling). Leaning: coupling layers
+- [ ] Learned size **per concept** (as on the slide) or **one shared b** (as in the Part A code now)?
+- [ ] Testbed where linear DAS fails (the tiny GPT-2 is already solved linearly)
+- [ ] How to show $f_\theta$ isn't "too expressive" (Sutter et al.): controls + IIA as a function of c
+---
+#### Later, not confirmed: LLM phase (GPU access will be required here)
+*Only after Part B works, and only once I've confirmed it's feasible.*
+
+==🔴**Goal:** does the extension still help **at scale**, on the **paper's benchmark**?==
 
 | Item          | Plan                                                                                                                                                                                                     |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
