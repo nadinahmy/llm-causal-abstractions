@@ -8,12 +8,12 @@
 
 **Research question:** HyperDAS (Sun et al., 2025) finds *which tokens* and *which directions* hold a concept, but the subspace size **k is fixed by hand**. Can HyperDAS learn k itself, and can its linear features be extended with a bounded non-linear map?
 
-| Step | Extension | Status |
-|---|---|---|
-| 1 | **Learned subspace size**: Boundless DAS boundary mask inside HyperDAS (`BoundaryReflectiveIntervention`) | 🟡 working; fixing issues from meeting 8 |
-| 2 ⭐ | **Bounded non-linear featurizer**: invertible $f_\theta$ after R (main contribution) | ⚪ after Step 1 issues are resolved |
-| — | LLM phase (pretrained Llama + RAVEL, official code) | ⚪ later, needs GPU |
-| — | Thesis writing | ⚪ end |
+| Step | Extension                                                                                                 | Status                             |
+| ---- | --------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1    | **Learned subspace size**: Boundless DAS boundary mask inside HyperDAS (`BoundaryReflectiveIntervention`) | ✅ working; mask issue fixed        |
+| 2 ⭐  | **Bounded non-linear featurizer**: invertible $f_\theta$ after R (main contribution)                      | ⚪ after Step 1 issues are resolved |
+| —    | LLM phase (pretrained Llama + RAVEL, official code)                                                       | ⚪ later, needs GPU                 |
+| —    | Thesis writing                                                                                            | ⚪ end                              |
 
 **Comparison rule:** always official HyperDAS vs HyperDAS + extension, same model, task, data and seeds (one change at a time).
 
@@ -24,7 +24,7 @@
 **Meeting 8 (23 Dec) feedback**
 - Work is interesting → **aim for an ICML 2027 submission**
 - **YZ results look off** (HyperDAS k = 32: 0.88, 0.70) → possible bug, investigate.
-- **"k < 1 = nothing here" may be wrong** → investigate.
+- **"k < 1 = nothing here" may be wrong** → ✅ **Resolved:** ==🔴mask bug found and fixed; the claim was wrong (threshold is k ≈ 0.5, not 1).==
 - After both are resolved → Extension 2.
 ---
 ## 🧩 Setup (small, controlled)
@@ -90,35 +90,39 @@ IIA WX 0.99 · YZ 1.00 · both 1.00 (k = 32, tokens X / Z).
 | YZ | k 2.4 · 1.00 | k 4.2 · 1.00 | k 4.2 · 1.00 | 0.51 |
 
 Each variable needs ~2–4 of 64 directions. (Uses the official mask, which has the corner issue below.)
-
 ### HyperDAS + boundary (notebook 4) — hard IIA
 
-| | Old mask, seeds 0 · 1 · 2 | **Fixed mask, seed 0** |
-|---|---|---|
-| WX | .96 · .98 · .99 | **.99** |
-| YZ | .95 · .99 · .98 | **.98** |
-| both | .86 · .94 · .95 | **.96** |
-| k | 2.1 · 1.1 · 1.1 | **1.8** |
+|           | Old mask, seeds 0 · 1 · 2 | **Fixed mask, seeds 0 · 1 · 2** | Mean old → fixed |
+| --------- | ------------------------- | ------------------------------- | ---------------- |
+| WX        | .96 · .98 · .99           | **.99 · 1.00 · 1.00**           | .98 → **1.00**   |
+| YZ        | .95 · .99 · .98           | **.98 · 1.00 · 1.00**           | .97 → **.99**    |
+| both      | .86 · .94 · .95           | **.96 · 1.00 · .99**            | .92 → **.98**    |
+| k         | 2.1 · 1.1 · 1.1           | **1.8 · 0.7 · 0.9**             | 1.4 → **1.1**    |
+| Soft both | .95 · .95 · .94           | **.99 · 1.00 · .99**            |                  |
 
-**Controls (seed 0):** random R at chance with both masks (fixed: .46 · .48 · .50). ==🔴Untrained GPT-2 (old mask only): IIA ≈ .50, k = 0.1 → to re-run with fixed mask.==
+- ==🔴Hard ≈ soft in all seeds (fixed mask): no blend problem.==
+- Directions used: seed 0 ~2; seeds 1–2 ~1 (88% / 97% of direction 0).
+- ==🟡Seeds 1–2 edit DAS's tokens; seed 0 uses crosswise tokens.==
 
-### Directions (notebook 4b, old mask)
-WX and YZ are swapped along almost the **same direction**: overlap 1.00 · .92 · .99 (random .32 · .22 · .22). Boundless DAS, trained separately per variable: .99 (random .35). → The GPT-2 keeps them apart by **token**, not direction. To re-run with fixed mask.
+**Controls (fixed mask):** random R at chance in all seeds (.46 · .48 · .50–.51). Untrained GPT-2 (seed 0): .47 · .51 · .50, k = 0.1 (2% of direction 0 swapped).
+
+### Directions (notebook 4b, old mask — to re-run)
+WX and YZ are swapped along almost the **same direction**: overlap 1.00 · .92 · .99 (random .32 · .22 · .22). Boundless DAS, trained separately per variable: .99 (random .35). → The GPT-2 keeps them apart by **token**, not direction. ==🔵TODO : To re-run with fixed mask.==
 
 ---
-
 ## 💡 Findings
 
 1. **With k = 32, high IIA doesn't locate the variable.** Several token choices work (seed 0: crosswise W ↔ X 0.97, DAS's token X 0.99), and the picker routes per example (seed 2: fixed picks drop WX from 0.99 to 0.77).
-2. **A small k is what makes HyperDAS find the known answer** (k = 2: right in all seeds).
-3. **WX and YZ share one direction**, separated by token (confirmed by two methods).
-4. **Mask corner issue** (see below): the official mask distorts small k.
+2. ==🔴**A small k is what makes HyperDAS find the known answer** (k = 2: right in all seeds).==
+3. **WX and YZ share one direction**, separated by token.
+4. **Mask corner issue** (see below): ==🟢the official mask distorts small k==. Fixed.
+5. **k < 1 doesn't mean "no variable".** Direction 0 is half swapped at k ≈ 0.5; seeds 1–2 reach IIA 1.00 with k = 0.7 / 0.9. Report the share of direction 0 next to k.
 
 ### ⚠️ Mask corner issue and fix (details: `20261226.md`)
 - Official `sigmoid_boundary` is evaluated at direction indices 0, 1, 2, …, so direction 0 sits on the start edge (always ≤ 0.5) and the stop edge smears the last direction (k = 1.1 → 0.5, 0.73).
 - Negligible for large k (official settings); large for k ≈ 1–2.
-- **Fix:** evaluate at direction centres (`intervention_population + 0.5`). Then b · 64 = number of swapped directions.
-- Seed 0: "both" 0.86 → 0.96.
+- **Fix:** evaluate at direction centers (`intervention_population + 0.5`). ==🟡Then b · 64 = number of swapped directions for k ≥ 1; below 1, k isn't a count (half of direction 0 at k ≈ 0.5).==
+- All seeds improved: "both" mean .92 → .98.
 
 ---
 
@@ -174,18 +178,18 @@ $$h' = f_\theta^{-1}\Big(f_\theta(h_b R_c) + m \odot \big(f_\theta(h_s R_c) - f_
 - [ ] Architecture and bound c (coupling layers, e.g. Sutter et al., vs invertible residual maps, e.g. Kim) — still researching
 - [ ] Plan: fix architecture, vary only c; untrained-GPT-2 control shows where c becomes too expressive
 - [ ] Toy task where linear DAS fails (equality is solved linearly)
-- [ ] One boundary per concept or shared (current: shared, as HyperDAS's BoundlessDAS option)
+- [ ] One boundary per concept or shared (current: shared)
 
 ---
 
 ## 🖥️ Later: LLM phase
 
-| Item | Plan |
-|---|---|
-| Code | official HyperDAS repo + a `BoundaryReflectSelect` option (~4 lines in `llama3/modules.py`) + boundary settings |
-| Data | RAVEL (city domain first), official generate + filter scripts |
-| Model | pretrained Llama-architecture: SmolLM2-135M (laptop), Llama-3.2-1B (lab GPU), Llama-3-8B (paper) |
-| Check | my official run vs paper numbers, then + extension |
+| Item  | Plan                                                                                                            |
+| ----- | --------------------------------------------------------------------------------------------------------------- |
+| Code  | official HyperDAS repo + a `BoundaryReflectSelect` option (~4 lines in `llama3/modules.py`) + boundary settings |
+| Data  | RAVEL (city domain first)                                                                                       |
+| Model | pretrained Llama-architecture: Llama-3-8B (paper)                                                               |
+| Check | my official run vs paper numbers, then + extension                                                              |
 
 HyperDAS needs two models in memory (target + hypernetwork).
 
