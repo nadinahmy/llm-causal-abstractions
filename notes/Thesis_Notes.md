@@ -128,32 +128,30 @@ WX and YZ are swapped along almost the **same direction**: overlap 1.00 · .92 �
 
 ## ⚙️ Settings of the extension
 
-| Setting | Value | Source |
-|---|---|---|
-| Optimizer | AdamW, lr 4e-5, weight decay 0.01; grad clip 4.0 | official |
-| R | lr 1e-3, no weight decay | official |
-| Sparsity loss | 0.15 → 1.5 over first half | official |
-| Batch / epochs / pairs | 16 / 3 / 256,000 | official batch & epochs |
-| b | lr 1e-3, no weight decay, starts 0.5 (k = 32), frozen for first third | mine |
-| Size penalty | 1.0 · b after warm-up | Boundless DAS |
-| Temperature | 1 → 0.1 (tutorial 50 → 0.1 is for 4,096 dims) | adapted |
-| Mask | evaluated at direction centres | mine (fix) |
-| Test | hard (`bidding_argmax`), 2,000 pairs per kind | official |
+| Setting                | Value                                                                 | Source                  |
+| ---------------------- | --------------------------------------------------------------------- | ----------------------- |
+| Optimizer              | AdamW, lr 4e-5, weight decay 0.01; grad clip 4.0                      | official                |
+| R                      | lr 1e-3, no weight decay                                              | official                |
+| Sparsity loss          | 0 for the first half, then 0.83 → 1.5 (official `model.py` 520–525)   | official                |
+| Batch / epochs / pairs | 16 / 3 / 256,000                                                      | official batch & epochs |
+| b                      | lr 1e-3, no weight decay, starts 0.5 (k = 32), frozen for first third | mine                    |
+| Size penalty           | 1.0 · b after warm-up                                                 | Boundless DAS           |
+| Temperature            | 1 → 0.1 (tutorial 50 → 0.1 is for 4,096 dims)                         | adapted                 |
+| Mask                   | evaluated at direction centres                                        | mine (fix)              |
+| Test                   | hard (`bidding_argmax`), 2,000 pairs per kind                         | official                |
 
 ### Changes from the official code
 
-| Change | Reason |
-|---|---|
-| Small hypernetwork (1 cross-attention block, 66,880 params) instead of Llama-3 layers | 64-dim model, 4 GB GPU |
-| Concepts as learned vectors (like official ablation `LlamaAblatedInterpreter`), not text | only 2 concepts |
-| Hypernetwork reads base, then source | paper order (code reads source first) |
-| R: seeded orthogonal start | official uses `torch.empty` |
-| `rv_proj` inner size 256 (= 4d) | official 14,336 is for Llama-3-8B |
-| float32 | official default bfloat16 |
-| One swap kind per batch; 256k pairs | pyvene tutorial style |
-| "Both" swaps (WX then YZ) | not in RAVEL; my addition |
-| Edit applied by forward hook on block 1 | small-model setup |
-| Mask at direction centres | corner issue at small k |
+| Change                                                                                   | Reason                            |
+| ---------------------------------------------------------------------------------------- | --------------------------------- |
+| Concepts as learned vectors (like official ablation `LlamaAblatedInterpreter`), not text | only 2 concepts                   |
+| R: seeded orthogonal start                                                               | official uses `torch.empty`       |
+| `rv_proj` inner size 256 (= 4d)                                                          | official 14,336 is for Llama-3-8B |
+| float32                                                                                  | official default bfloat16         |
+| One swap kind per batch; 256k pairs                                                      | pyvene tutorial style             |
+| "Both" swaps (WX then YZ)                                                                | not in RAVEL; my addition         |
+| Edit applied by forward hook on block 1                                                  | small-model setup                 |
+| Mask at direction centres                                                                | corner issue at small k           |
 
 ### Failed runs (for the thesis)
 
